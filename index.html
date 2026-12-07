@@ -19,8 +19,8 @@ header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
 h1{font:700 clamp(30px,7vw,44px)/1.2 "Galmuri11","Jua","Noto Sans KR",sans-serif;margin:0;letter-spacing:.02em}
 .pix{image-rendering:pixelated}
 .logo{width:40px;height:auto}
-.lead{color:var(--sub);margin:0 0 22px;max-width:30em}
-.lead:has(+.lead){margin-bottom:2px}
+.lead{color:var(--sub);margin:0 0 22px;max-width:30em;word-break:keep-all}
+.lead:has(+.lead){margin-bottom:8px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
 label{display:block;font-weight:700;margin-bottom:8px}
 textarea{width:100%;min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--ink);background:var(--bg)}
@@ -101,7 +101,7 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
     <span id="logo" aria-hidden="true"></span>
     <h1>머리꽃밭</h1>
   </header>
-  <p class="lead">머리에 자꾸 잡초들이 자라난다면, 꽃밭이 필요할 때예요.</p>
+  <p class="lead">머리에 자꾸 잡초들이 자라난다면,<br>꽃밭이 필요할 때예요.</p>
   <p class="lead">졸졸... 물을 줘 보세요...</p>
   <div class="stage"><svg id="stage" viewBox="0 0 360 230" role="img" aria-label="손이 물뿌리개로 잡초 같은 생각에 물을 주면 화분에 꽃이 피고, 사실과 생각이 둘로 나뉘는 그림">
 <rect x="0" y="150" width="360" height="12" rx="6" fill="#8b7a6b"/>
