@@ -56,7 +56,7 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
 .stage svg{width:100%;height:auto;display:block;text-align:left}
 .stage text{font:500 12px "Noto Sans KR",sans-serif}
 .bub{fill:var(--sub);paint-order:stroke;stroke:var(--bg);stroke-width:4px;opacity:0;animation:bub 2.2s both}
-.weed{filter:grayscale(1) brightness(1.15);animation:weedcol .8s 3s both}
+.weed{transform-box:fill-box;transform-origin:50% 100%;animation:weedout .5s ease-in both}
 .grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.2s ease-out both}
 .fl{transform-box:fill-box;transform-origin:center;animation:bloom .9s ease-out both}
 .can{transform-box:fill-box;transform-origin:center;opacity:0;animation:can 3s .9s both}
@@ -67,7 +67,7 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
 .cr{animation:cr .9s 5.2s ease-out both}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes bub{0%{opacity:0;transform:translateY(6px)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes weedcol{to{filter:none}}
+@keyframes weedout{to{opacity:0;transform:scaleY(.2)}}
 @keyframes bloom{from{transform:scale(0) rotate(-60deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes can{0%{opacity:0;transform:translate(40px,-20px)}15%{opacity:1;transform:none}25%,80%{opacity:1;transform:rotate(-18deg)}100%{opacity:0;transform:translate(40px,-20px)}}
 @keyframes drop{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(98px)}}
@@ -89,7 +89,7 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
 @media (prefers-reduced-motion:reduce){
  .stage svg *{animation:none!important}
  .bub,.can,.drop,.chip0{opacity:0}
- .weed{filter:none}
+ .weed{opacity:0}
  .frown{opacity:0}.smile{opacity:1}
  .cl{opacity:1;transform:translateX(-92px)}.cr{opacity:1;transform:translateX(92px)}
 }
@@ -138,8 +138,9 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
 
 <script>
 // 픽셀 그림: 글자 한 칸이 한 픽셀이에요. 그림 파일 없이 바로 그려서 가볍고 선명해요.
-const PAL={o:"#d07c62",O:"#8f4a36",p:"#b8644c",P:"#9c4f3a",d:"#5a3d2b",G:"#2e7a45",g:"#3f9b5a",l:"#6cc083",m:"#e2527f",n:"#f59ab6",y:"#f2c21b",k:"#f1c7a5",K:"#d39b7b",b:"#2b4a8b",B:"#1f3768"};
+const PAL={h:"#8aa83a",H:"#5f7f24",o:"#d07c62",O:"#8f4a36",p:"#b8644c",P:"#9c4f3a",d:"#5a3d2b",G:"#2e7a45",g:"#3f9b5a",l:"#6cc083",m:"#e2527f",n:"#f59ab6",y:"#f2c21b",k:"#f1c7a5",K:"#d39b7b",b:"#2b4a8b",B:"#1f3768"};
 const POT=["oooooooooooooo","oddddddddddddo","OOOOOOOOOOOOOO",".pppppppppppp.",".ppPpppppPppp.",".pppppppppppp.",".pPpppppppPpp.",".pppppppppppp.","..pppppppppp.."];
+const WEED=["..............","..............","..............","..............","..............","..........H...","..H.......H...","..H...H..H....","...H..H..H..H.",".H.H..H.H..H..",".H.HH.H.H.H...","..H.H.HHH.H.H.","..HHhHhHhHHH..",".hHhhHhhHhhHh.","..hhhhhhhhhh..","...hhhhhhhh..."];
 const STEM=["..............","..............","..............","..............","..............","..............","...G..........","....G.........",".....G...G....","......GGG.....","..ll..GG..ll..",".llll.GG.llll.","..lll.GG.lll..","....l.GG.l....","......GG......","......GG......"];
 const BLOOM=["..............","...n..........","..nmm.........",".nmymm....n...","..mmm....nmm..","...m....nmymm.",".........mmm..","..........m..."];
 const HAND=["..................kkk..","bbbbbbbbbbbbbbbbkkkkkk.","bbbbbbbbbbbbbbbbkkkkkkK","bbbbbbbbbbbbbbbbkkkkkK.","BBBBBBBBBBBBBBBBKKKKK.."];
@@ -151,7 +152,10 @@ document.getElementById("stage").setAttribute("shape-rendering","crispEdges");
 document.querySelectorAll("#stage .plant").forEach(g=>{
   const bub=g.innerHTML;
   // 줄기는 회색 잡초로 자라다가 물을 맞으면 초록이 되고, 그다음 꽃이 피어요.
-  g.innerHTML=`<g class="grow" style="animation-delay:${g.dataset.grow}s"><g class="weed">${px(STEM,3,-21,-75)}</g></g>`+bub+
+  // 처음엔 뾰족한 잡초가 자라고, 물을 맞으면 잡초가 사라지며 꽃줄기가 올라와요.
+  const b=+g.dataset.bloom;
+  g.innerHTML=`<g class="grow" style="animation-delay:${g.dataset.grow}s"><g class="weed" style="animation-delay:${b-.5}s">${px(WEED,3,-21,-75)}</g></g>`+
+    `<g class="grow" style="animation-delay:${b-.4}s">${px(STEM,3,-21,-75)}</g>`+bub+
     `<g class="fl" style="animation-delay:${g.dataset.bloom}s">${px(BLOOM,3,-21,-75)}</g>`+px(POT,3,-21,-27);
 });
 document.getElementById("hand").innerHTML=px(HAND,3,-16,30);
