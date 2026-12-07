@@ -57,10 +57,23 @@ textarea:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline
 .letter .body{white-space:pre-wrap;margin:10px 0}
 .letter .from{text-align:right}
 .lw .last{margin:10px 0 0;font-weight:700}
+.soft{display:block;width:100%;margin-top:8px;font:500 15px "Noto Sans KR",sans-serif;background:transparent;color:var(--sub);border:1.5px dashed var(--line);border-radius:14px;padding:9px 14px;cursor:pointer}
+.soft:focus-visible,.pick:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pick{font:500 15px "Noto Sans KR",sans-serif;border:1.5px solid var(--leaf);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.breath{text-align:center;padding:8px 0}
+.ball{display:inline-block;height:90px;margin:18px 0;animation:breath 10s ease-in-out infinite}
+.ball svg{height:90px;width:auto}
+@keyframes breath{0%{transform:scale(.7)}40%{transform:scale(1.25)}100%{transform:scale(.7)}}
+.blabel{font:700 18px "Galmuri11","Noto Sans KR",sans-serif;margin:0}
+.dots{display:flex;gap:8px;margin:6px 0 10px}
+.dots span{width:18px;height:18px;border:2px solid var(--leaf);border-radius:4px}
+.dots span.on{background:var(--leaf)}
+.ground .go.sub{width:100%}
+@media (prefers-reduced-motion:reduce){.ball{animation:none}}
 .speak{margin-top:8px;text-align:right}
 .speak .hint{text-align:left}
 #journal{margin-top:18px}
-#journal .jt{font:400 20px "Jua","Noto Sans KR",sans-serif;margin:0 0 4px;color:var(--leaf)}
+.jt{font:400 20px "Jua","Noto Sans KR",sans-serif;margin:0 0 4px;color:var(--leaf)}
 #journal .last{font-weight:700;margin:0 0 8px}
 #journal p{margin:0 0 8px}
 .weeds{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
@@ -153,6 +166,7 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
       <button type="button" data-x="친구가 답장을 늦게 해. 내가 싫어진 게 분명해.">관계</button>
     </div>
     <button class="go" id="go" type="button">꽃으로 바꿔 보기</button>
+    <button class="soft" id="tired" type="button">오늘은 적을 힘이 없어요</button>
     <p class="hint">적은 글은 저장하거나 보내지 않아요. 어떤 잡초(생각 습관)였는지와 날짜만 이 기기에 남아요.</p>
   </section>
 
@@ -323,6 +337,7 @@ function myStage(r){
 }
 function show(r){
   try{speechSynthesis.cancel()}catch(e){} // 새 결과를 보면 읽던 편지는 멈춰요
+  if(typeof stopTired==="function")stopTired();
   out.replaceChildren();
   const card=el("section","card");
   const f=r.flag;
@@ -458,6 +473,57 @@ go.addEventListener("click",()=>{
   if(r.flag==="none"){const a=loadWeeds();a.push({p:r.pattern,t:Date.now()});saveWeeds(a.slice(-200));renderJournal()}
 });
 renderJournal();
+
+// 힘든 날 모드: 글 쓸 힘도 없는 날엔 생각을 다루지 않고, 몸과 감각으로 잠깐 돌아오게만 해요. 아무것도 저장하지 않아요.
+let tiredTimer=null;
+function stopTired(){if(tiredTimer){clearInterval(tiredTimer);tiredTimer=null}}
+function smallBtn(txt,cls){const b=el("button",cls||"replay",txt);b.type="button";return b}
+function breathe(area){
+  stopTired();area.replaceChildren();
+  const box=el("div","breath"), fl=el("div","ball"), lab=el("p","blabel"), left=el("p","hint");
+  fl.innerHTML=plantSVG("");
+  box.appendChild(fl);box.appendChild(lab);box.appendChild(left);
+  const stop=smallBtn("그만하기");stop.addEventListener("click",()=>{stopTired();area.replaceChildren(el("p",null,"여기까지도 충분해요."))});
+  box.appendChild(stop);area.appendChild(box);
+  const start=Date.now(), TOTAL=60;
+  const tick=()=>{
+    const s=(Date.now()-start)/1000;
+    if(s>=TOTAL){stopTired();area.replaceChildren(el("p","last","1분 동안 잘 쉬었어요. 몸이 아주 조금이라도 느슨해졌다면 그걸로 충분해요."));return}
+    // 4초 들이쉬고 6초 내쉬는 한 번에 10초 박자
+    lab.textContent=(s%10)<4?"숨을 천천히 들이쉬어요":"후, 천천히 내쉬어요";
+    left.textContent="남은 시간 "+Math.ceil(TOTAL-s)+"초";
+  };
+  tick();tiredTimer=setInterval(tick,250);
+}
+const SENSES=[["보이는 것",5],["들리는 소리",4],["몸에 닿는 느낌",3],["맡을 수 있는 냄새",2],["입안의 맛이나 느낌",1]];
+function ground(area,i,found){
+  stopTired();i=i||0;found=found||0;area.replaceChildren();
+  if(i>=SENSES.length){area.appendChild(el("p","last","지금 여기로 잘 돌아왔어요. 머릿속 잡초는 잠깐 쉬게 두어도 괜찮아요."));return}
+  const [what,n]=SENSES[i];
+  const box=el("div","ground");
+  box.appendChild(el("p","last","지금 "+what+" "+n+"가지를 천천히 찾아보세요."));
+  box.appendChild(el("p","hint","적지 않아도 돼요. 하나 찾을 때마다 눌러 주세요."));
+  const dots=el("p","dots");for(let k=0;k<n;k++)dots.appendChild(el("span",k<found?"on":null));
+  box.appendChild(dots);
+  const row=el("div","ex"), f=smallBtn("찾았어요","go sub"), skip=smallBtn("넘어가기");
+  f.addEventListener("click",()=>found+1>=n?ground(area,i+1,0):ground(area,i,found+1));
+  skip.addEventListener("click",()=>ground(area,i+1,0));
+  row.appendChild(skip);box.appendChild(f);box.appendChild(row);area.appendChild(box);
+  f.focus();
+}
+$("tired").addEventListener("click",()=>{
+  stopTired();try{speechSynthesis.cancel()}catch(e){}
+  const card=el("section","card");
+  card.appendChild(el("h2","jt","힘든 날 모드"));
+  card.appendChild(el("p",null,"오늘은 생각을 적지 않아도 괜찮아요. 아래에서 하나만 골라 보세요. 하나도 안 해도 괜찮아요."));
+  const row=el("div","ex"), area=el("div");area.setAttribute("aria-live","polite");
+  const b1=smallBtn("1분 숨쉬기","pick"), b2=smallBtn("지금 느껴지는 것 찾기","pick");
+  b1.addEventListener("click",()=>breathe(area));b2.addEventListener("click",()=>ground(area));
+  row.appendChild(b1);row.appendChild(b2);card.appendChild(row);card.appendChild(area);
+  card.appendChild(el("p","hint","쉬는 것도 물주기예요. 지금 너무 괴롭다면 자살예방상담전화 109(24시간)에 연락할 수 있어요."));
+  out.replaceChildren(card);
+  card.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+});
 document.getElementById("replay").addEventListener("click",()=>{const o=document.getElementById("stage");o.replaceWith(o.cloneNode(true))});
 </script>
 </body>
