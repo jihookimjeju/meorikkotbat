@@ -50,6 +50,13 @@ textarea:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline
 .concl h2{font:400 19px "Jua","Noto Sans KR",sans-serif;margin:0 0 6px;color:var(--leaf)}
 .concl ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
 .concl .last{margin:10px 0 0;font-weight:700}
+.letter{margin-top:14px;background:var(--card);border:2px dashed var(--petal);border-radius:14px;padding:14px 16px}
+.letter .to,.letter .from{font:700 15px "Galmuri11","Noto Sans KR",sans-serif;margin:0}
+.letter .to s{color:var(--sub);font-weight:400}
+.letter .to b{color:var(--petal)}
+.letter .body{white-space:pre-wrap;margin:10px 0}
+.letter .from{text-align:right}
+.lw .last{margin:10px 0 0;font-weight:700}
 footer{margin-top:26px;font-size:13px;color:var(--sub)}
 
 .stage{margin:0 0 14px;text-align:right}
@@ -305,21 +312,45 @@ function show(r){
   cb.addEventListener("click",()=>showConclusion(r,cbox,[...qs.querySelectorAll("textarea")].map(x=>x.value)));
   qs.appendChild(cb);qs.appendChild(cbox);
   card.appendChild(sec("사실인지 확인해 볼까요",qs));
+  card.appendChild(sec("친구에게 편지 쓰기",letterBox(r)));
   const fin=sec("꽃으로 바꾼 생각",el("p",null,String(r.balanced||"")));fin.classList.add("final","card");fin.style.marginTop="16px";
   card.appendChild(fin);
   card.appendChild(sec("오늘의 작은 한 걸음",el("p",null,String(r.step||""))));
   out.appendChild(card);
   card.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
 }
+// 자기 연민 연습: 친구에게는 다정하게 말하면서 나에게는 모질게 말하는 사람이 많아요.
+// 같은 고민을 한 친구에게 편지를 쓰게 한 뒤, 받는 사람을 '나'로 바꿔 보여 줘요.
+function letterBox(r){
+  const w=el("div","lw");
+  w.appendChild(el("p",null,"가장 아끼는 친구가 \""+String(r.thought||"")+"\"라고 털어놓는다고 생각해 보세요."));
+  const t=el("textarea");t.id="letter";t.rows=4;t.maxLength=600;t.placeholder="친구에게 하듯 다정하게 적어 보세요. 예: 그렇게 느낄 수 있어. 근데 너는...";
+  const lb=el("label","ql","그 친구에게 뭐라고 답장해 줄 건가요?");lb.htmlFor="letter";
+  const b=el("button","go sub","편지 다 썼어요");b.type="button";
+  const box=el("div");box.setAttribute("aria-live","polite");
+  b.addEventListener("click",()=>{
+    const v=t.value.trim(),k=judge(v);box.replaceChildren();
+    if(k==="crisis"){box.appendChild(crisisBox());return}
+    if(k==="empty"||k==="unclear"){box.appendChild(el("p","err","친구에게 해 주고 싶은 말을 한 문장이라도 적어 주세요."));return}
+    const L=el("div","letter");
+    const to=el("p","to");to.appendChild(el("s",null,"친구에게"));to.appendChild(el("b",null," 나에게"));
+    L.appendChild(to);L.appendChild(el("p","body",v));L.appendChild(el("p","from","나로부터"));
+    box.appendChild(L);
+    box.appendChild(el("p","last","받는 사람을 '나'로 바꿨어요. 친구에게 건넨 이 다정한 말은 나도 들을 자격이 있어요. 소리 내어 천천히 한 번 읽어 보세요."));
+  });
+  w.appendChild(lb);w.appendChild(t);w.appendChild(b);w.appendChild(box);
+  return w;
+}
+function crisisBox(){
+  const d=el("div","care");
+  d.appendChild(el("p",null,"지금 많이 힘드시군요. 혼자 버티지 말고 자살예방상담전화 109(24시간)나 가까운 사람에게 바로 이야기해 주세요. 위험하다고 느끼면 119에 연락하세요."));
+  return d;
+}
 function showConclusion(r,box,answers){
   const c=conclude(r,r.thought||"",answers);
   box.replaceChildren();
   if(c.flag==="empty"){box.appendChild(el("p","err","위 질문 중 하나라도 답을 적어 주세요."));return}
-  if(c.flag==="crisis"){
-    const d=el("div","care");
-    d.appendChild(el("p",null,"지금 많이 힘드시군요. 혼자 버티지 말고 자살예방상담전화 109(24시간)나 가까운 사람에게 바로 이야기해 주세요. 위험하다고 느끼면 119에 연락하세요."));
-    box.appendChild(d);return;
-  }
+  if(c.flag==="crisis"){box.appendChild(crisisBox());return}
   const d=el("div","concl");
   d.appendChild(el("h2",null,"내 답으로 내린 결론"));
   const ul=el("ul");c.lines.forEach(t=>ul.appendChild(el("li",null,t)));d.appendChild(ul);
