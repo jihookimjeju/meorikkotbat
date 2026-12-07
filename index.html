@@ -57,6 +57,8 @@ textarea:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline
 .letter .body{white-space:pre-wrap;margin:10px 0}
 .letter .from{text-align:right}
 .lw .last{margin:10px 0 0;font-weight:700}
+.speak{margin-top:8px;text-align:right}
+.speak .hint{text-align:left}
 #journal{margin-top:18px}
 #journal .jt{font:400 20px "Jua","Noto Sans KR",sans-serif;margin:0 0 4px;color:var(--leaf)}
 #journal .last{font-weight:700;margin:0 0 8px}
@@ -320,6 +322,7 @@ function myStage(r){
   return wrap;
 }
 function show(r){
+  try{speechSynthesis.cancel()}catch(e){} // 새 결과를 보면 읽던 편지는 멈춰요
   out.replaceChildren();
   const card=el("section","card");
   const f=r.flag;
@@ -372,10 +375,28 @@ function letterBox(r){
     const to=el("p","to");to.appendChild(el("s",null,"친구에게"));to.appendChild(el("b",null," 나에게"));
     L.appendChild(to);L.appendChild(el("p","body",v));L.appendChild(el("p","from","나로부터"));
     box.appendChild(L);
+    const sp=speakBox(()=>"나에게. "+v+" 나로부터.");if(sp)box.appendChild(sp);
     box.appendChild(el("p","last","받는 사람을 '나'로 바꿨어요. 친구에게 건넨 이 다정한 말은 나도 들을 자격이 있어요. 소리 내어 천천히 한 번 읽어 보세요."));
   });
   w.appendChild(lb);w.appendChild(t);w.appendChild(b);w.appendChild(box);
   return w;
+}
+// 편지 읽어 주기: 기기 안에서 읽는 한국어 음성만 써요. 온라인 음성은 글을 바깥 서버로 보내기 때문이에요.
+function localKoVoice(){return speechSynthesis.getVoices().find(x=>x.localService&&/^ko/i.test(x.lang))}
+function speakBox(getText){
+  if(!("speechSynthesis" in window))return null;
+  const w=el("div","speak"), b=el("button","replay","천천히 읽어 주기"), msg=el("p","hint");
+  b.type="button";
+  b.addEventListener("click",async()=>{
+    if(speechSynthesis.speaking){speechSynthesis.cancel();b.textContent="천천히 읽어 주기";return}
+    let v=localKoVoice();
+    if(!v){await new Promise(r=>{speechSynthesis.addEventListener("voiceschanged",r,{once:true});setTimeout(r,1000)});v=localKoVoice()}
+    if(!v){msg.textContent="이 기기에는 기기 안에서 읽는 한국어 음성이 없어서 읽어 드릴 수 없어요. 대신 소리 내어 직접 읽어 보세요.";return}
+    const u=new SpeechSynthesisUtterance(getText());u.voice=v;u.lang=v.lang;u.rate=.85;
+    u.onstart=()=>{b.textContent="읽기 멈추기"};u.onend=u.onerror=()=>{b.textContent="천천히 읽어 주기"};
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+  w.appendChild(b);w.appendChild(msg);return w;
 }
 function crisisBox(){
   const d=el("div","care");
