@@ -99,8 +99,18 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
 .steps{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
 .steps li{display:flex;gap:12px;align-items:baseline;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
 .steps b{flex:0 0 3.6em;color:var(--petal);font-weight:700}
+.mystage{margin:0 0 14px;text-align:right}
+.mystage svg{width:100%;height:auto;display:block}
+.mywords{display:grid;text-align:left;margin:4px 0 8px}
+.mywords p{grid-area:1/1;margin:0;padding:10px 14px;border-radius:12px;word-break:keep-all}
+.myweed{background:var(--bg);color:var(--sub);opacity:0;animation:weedtxt 3.4s .3s both}
+.myweed b{color:#5f7f24}
+.mybloom{background:var(--soft);font-weight:700;opacity:0;animation:fin .7s 3.9s both}
+.mybloom b{color:var(--petal)}
+@keyframes weedtxt{0%{opacity:0;transform:translateY(6px)}12%,82%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
- .stage svg *{animation:none!important}
+ .stage svg *,.mystage svg *{animation:none!important}
+ .myweed{display:none}.mybloom{opacity:1;animation:none}
  .bub,.can,.drop,.chip0{opacity:0}
  .weed{opacity:0}
  .frown{opacity:0}.smile{opacity:1}
@@ -291,11 +301,29 @@ function parse(t){
   const s=t.replace(/```json|```/g,"").trim(), a=s.indexOf("{"), b=s.lastIndexOf("}");
   return JSON.parse(s.slice(a,b+1));
 }
+// 내 생각으로 물주기: 맨 위 장면을 복제해, 내가 적은 생각이 잡초로 자라고 물을 주면 '꽃으로 바꾼 생각'이 피어나게 해요.
+function myStage(r){
+  const wrap=el("div","mystage");
+  const svg=$("stage").cloneNode(true);
+  svg.removeAttribute("id");
+  svg.setAttribute("viewBox","0 0 360 168"); // 아래쪽 사실·생각 칩 자리는 잘라내고 글로 보여 줘요
+  svg.setAttribute("aria-label","내가 적은 생각이 잡초처럼 자라다가, 물을 주면 꽃으로 바뀌는 그림");
+  svg.querySelectorAll(".bub").forEach(n=>n.remove());
+  svg.querySelectorAll(".chip0,.cl,.cr").forEach(n=>n.parentNode.remove());
+  const words=el("div","mywords");
+  const a=el("p","myweed");a.appendChild(el("b",null,"잡초 "));a.appendChild(document.createTextNode(String(r.thought||"")));
+  const b=el("p","mybloom");b.appendChild(el("b",null,"꽃 "));b.appendChild(document.createTextNode(String(r.balanced||"")));
+  words.appendChild(a);words.appendChild(b);
+  const rp=el("button","replay","다시 물 주기");rp.type="button";
+  rp.addEventListener("click",()=>wrap.replaceWith(myStage(r)));
+  wrap.appendChild(svg);wrap.appendChild(words);wrap.appendChild(rp);
+  return wrap;
+}
 function show(r){
   out.replaceChildren();
   const card=el("section","card");
-  card.appendChild(flower());
   const f=r.flag;
+  card.appendChild(f==="none"?myStage(r):flower());
   if(f==="crisis"||f==="eating"){
     const c=el("div","care");
     c.appendChild(el("p",null,String(r.feeling||"")));
