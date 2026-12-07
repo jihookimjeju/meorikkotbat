@@ -57,6 +57,12 @@ textarea:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline
 .letter .body{white-space:pre-wrap;margin:10px 0}
 .letter .from{text-align:right}
 .lw .last{margin:10px 0 0;font-weight:700}
+#journal{margin-top:18px}
+#journal .jt{font:400 20px "Jua","Noto Sans KR",sans-serif;margin:0 0 4px;color:var(--leaf)}
+#journal .last{font-weight:700;margin:0 0 8px}
+#journal p{margin:0 0 8px}
+.weeds{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.weeds li{display:flex;align-items:center;gap:2px;font-weight:500}
 footer{margin-top:26px;font-size:13px;color:var(--sub)}
 
 .stage{margin:0 0 14px;text-align:right}
@@ -135,8 +141,10 @@ footer{margin-top:26px;font-size:13px;color:var(--sub)}
       <button type="button" data-x="친구가 답장을 늦게 해. 내가 싫어진 게 분명해.">관계</button>
     </div>
     <button class="go" id="go" type="button">꽃으로 바꿔 보기</button>
-    <p class="hint">적은 내용은 이 기기 안에서만 처리되고, 어디에도 저장하거나 보내지 않아요.</p>
+    <p class="hint">적은 글은 저장하거나 보내지 않아요. 어떤 잡초(생각 습관)였는지와 날짜만 이 기기에 남아요.</p>
   </section>
+
+  <section id="journal" class="card" hidden aria-live="polite"></section>
 
   <div id="out" aria-live="polite"></div>
 
@@ -358,11 +366,49 @@ function showConclusion(r,box,answers){
   c.notes.forEach(t=>d.appendChild(el("p","hint",t)));
   box.appendChild(d);
 }
+// 잡초 일기: 습관 이름과 시각만 이 브라우저에 남겨요. 저장이 막혀 있어도 화면은 그대로 동작해요.
+const JKEY="meorikkot-weeds", WEEK=7*24*3600*1000;
+function loadWeeds(){try{const a=JSON.parse(localStorage.getItem(JKEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.p==="string"&&typeof x.t==="number"):[]}catch(e){return []}}
+function saveWeeds(a){try{localStorage.setItem(JKEY,JSON.stringify(a))}catch(e){}}
+// 최근 7일 기록을 습관별로 세요. 많이 자란 순서, 같으면 최근에 자란 순서.
+function weekSummary(list,now){
+  const m=new Map();
+  list.filter(x=>now-x.t<WEEK&&x.t<=now).forEach(x=>{const c=m.get(x.p)||{n:x.p,c:0,last:0};c.c++;c.last=Math.max(c.last,x.t);m.set(x.p,c)});
+  const counts=[...m.values()].sort((a,b)=>b.c-a.c||b.last-a.last);
+  return {total:counts.reduce((s,x)=>s+x.c,0),counts};
+}
+// 탓하지 않고 알아차리게 돕는 말투로 써요.
+function weekMessage(sum){
+  if(!sum.total)return "";
+  const top=sum.counts[0];
+  if(top.c>=2)return "이번 주에는 '"+top.n+"' 잡초가 "+top.c+"번 자랐어요.";
+  return "이번 주에는 잡초를 "+sum.total+"번 알아차렸어요.";
+}
+function renderJournal(){
+  const j=$("journal"), sum=weekSummary(loadWeeds(),Date.now());
+  j.replaceChildren();
+  if(!sum.total){j.hidden=true;return}
+  j.hidden=false;
+  j.appendChild(el("h2","jt","이번 주 내 머릿속 잡초"));
+  j.appendChild(el("p","last",weekMessage(sum)));
+  const ul=el("ul","weeds");
+  sum.counts.forEach(x=>{const li=el("li");li.appendChild(el("span","tag",x.n));li.appendChild(el("span",null,x.c+"번"));ul.appendChild(li)});
+  j.appendChild(ul);
+  const top=[...P,GUESS,DEF].find(p=>p.n===sum.counts[0].n);
+  if(top&&sum.counts[0].c>=2)j.appendChild(el("p",null,"이 잡초는 "+top.d.replace(/ \(.*\)$/,"")+" 자주 자란다는 걸 알아차린 것만으로도 물주기는 이미 시작됐어요. 같은 잡초가 또 자라도 괜찮아요."));
+  else j.appendChild(el("p",null,"어떤 잡초가 자라는지 알아차리는 것부터가 꽃밭 가꾸기예요."));
+  const del=el("button","replay","기록 지우기");del.type="button";
+  del.addEventListener("click",()=>{if(confirm("이 기기에 남은 잡초 기록을 모두 지울까요?")){try{localStorage.removeItem(JKEY)}catch(e){}renderJournal()}});
+  j.appendChild(el("p","hint","습관 이름과 날짜만 이 기기에 남아요. 적은 글은 저장하지 않아요."));
+  j.appendChild(del);
+}
 go.addEventListener("click",()=>{
   const v=ta.value.trim();
   if(!v){out.replaceChildren(el("p","err","생각을 한 줄이라도 적어 주세요."));return}
   const r=analyze(v);r.thought=v;show(r);
+  if(r.flag==="none"){const a=loadWeeds();a.push({p:r.pattern,t:Date.now()});saveWeeds(a.slice(-200));renderJournal()}
 });
+renderJournal();
 document.getElementById("replay").addEventListener("click",()=>{const o=document.getElementById("stage");o.replaceWith(o.cloneNode(true))});
 </script>
 </body>
