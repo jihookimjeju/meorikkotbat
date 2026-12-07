@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>머리꽃밭</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{--bg:#f4f2fb;--card:#fff;--ink:#2a2740;--sub:#625e7d;--line:#ddd8ee;--petal:#e2527f;--leaf:#2f8a62;--sun:#f2b61d;--soft:#fbe9f0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17152a;--card:#221f3a;--ink:#f0eefb;--sub:#aeaacb;--line:#3a3660;--petal:#f27ba2;--leaf:#5cc99b;--sun:#f5c84a;--soft:#34213a}}
+:root[data-theme="dark"]{--bg:#17152a;--card:#221f3a;--ink:#f0eefb;--sub:#aeaacb;--line:#3a3660;--petal:#f27ba2;--leaf:#5cc99b;--sun:#f5c84a;--soft:#34213a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 56px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+h1{font:700 clamp(30px,7vw,44px)/1.2 "Galmuri11","Jua","Noto Sans KR",sans-serif;margin:0;letter-spacing:.02em}
+.pix{image-rendering:pixelated}
+.logo{width:40px;height:auto}
+.lead{color:var(--sub);margin:0 0 22px;max-width:30em}
+.lead:has(+.lead){margin-bottom:2px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-weight:700;margin-bottom:8px}
+textarea{width:100%;min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--ink);background:var(--bg)}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.ex button{font:500 14px "Noto Sans KR",sans-serif;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.go{font:400 20px "Jua","Noto Sans KR",sans-serif;background:var(--petal);color:#fff;border:0;border-radius:14px;padding:12px 22px;cursor:pointer;width:100%}
+.go:disabled{opacity:.6;cursor:wait}
+.hint{font-size:13px;color:var(--sub);margin:10px 0 0}
+#out{margin-top:22px}
+.bloom{display:flex;justify-content:center;margin-bottom:6px}
+.bloom svg{width:auto;height:110px}
+.petals{transform-origin:50% 100%;animation:open .9s ease-out both}
+@keyframes open{from{transform:scale(.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.petals{animation:none}}
+.sec{margin-top:12px}
+.sec h2{font:400 21px "Jua","Noto Sans KR",sans-serif;margin:0 0 4px}
+.sec p,.sec li{margin:0}
+.sec ul{margin:4px 0 0;padding-left:1.2em}
+.tag{display:inline-block;background:var(--soft);color:var(--petal);font-weight:700;border-radius:8px;padding:1px 10px;margin-right:6px}
+.final{border-color:var(--leaf);border-width:2px}
+.final h2{color:var(--leaf)}
+.care{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
+.err{color:var(--petal);font-weight:500}
+.go.sub{font-size:17px;background:var(--leaf);margin-top:12px;padding:10px 18px}
+.concl{margin-top:14px;border:2px dashed var(--leaf);border-radius:14px;padding:14px 16px}
+.concl h2{font:400 19px "Jua","Noto Sans KR",sans-serif;margin:0 0 6px;color:var(--leaf)}
+.concl ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.concl .last{margin:10px 0 0;font-weight:700}
+footer{margin-top:26px;font-size:13px;color:var(--sub)}
+
+.stage{margin:0 0 14px;text-align:right}
+.stage svg{width:100%;height:auto;display:block;text-align:left}
+.stage text{font:500 12px "Noto Sans KR",sans-serif}
+.bub{fill:var(--sub);paint-order:stroke;stroke:var(--bg);stroke-width:4px;opacity:0;animation:bub 2.2s both}
+.weed{filter:grayscale(1) brightness(1.15);animation:weedcol .8s 3s both}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.2s ease-out both}
+.fl{transform-box:fill-box;transform-origin:center;animation:bloom .9s ease-out both}
+.can{transform-box:fill-box;transform-origin:center;opacity:0;animation:can 3s .9s both}
+.drop{opacity:0;animation:drop .7s ease-in 3 both}
+.chip0,.cl,.cr{opacity:0}
+.chip0{animation:c0 1.6s 4.2s both}
+.cl{animation:cl .9s 5.2s ease-out both}
+.cr{animation:cr .9s 5.2s ease-out both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes bub{0%{opacity:0;transform:translateY(6px)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes weedcol{to{filter:none}}
+@keyframes bloom{from{transform:scale(0) rotate(-60deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes can{0%{opacity:0;transform:translate(40px,-20px)}15%{opacity:1;transform:none}25%,80%{opacity:1;transform:rotate(-18deg)}100%{opacity:0;transform:translate(40px,-20px)}}
+@keyframes drop{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(98px)}}
+@keyframes c0{0%{opacity:0;transform:scale(.8)}15%,60%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes cl{from{opacity:0;transform:translateX(0)}to{opacity:1;transform:translateX(-92px)}}
+@keyframes cr{from{opacity:0;transform:translateX(0)}to{opacity:1;transform:translateX(92px)}}
+.frown{animation:fout .4s 3.2s both}
+.smile{opacity:0;animation:fin .4s 3.4s both}
+@keyframes fout{to{opacity:0}}
+@keyframes fin{to{opacity:1}}
+.q{margin-top:10px}
+.ql{font-weight:500;margin:0 0 4px}
+.q textarea{min-height:64px}
+.replay{font:500 13px "Noto Sans KR",sans-serif;background:transparent;border:1.5px solid var(--line);color:var(--sub);border-radius:999px;padding:4px 12px;cursor:pointer}
+.replay:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.steps{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:baseline;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.steps b{flex:0 0 3.6em;color:var(--petal);font-weight:700}
+@media (prefers-reduced-motion:reduce){
+ .stage svg *{animation:none!important}
+ .bub,.can,.drop,.chip0{opacity:0}
+ .weed{filter:none}
+ .frown{opacity:0}.smile{opacity:1}
+ .cl{opacity:1;transform:translateX(-92px)}.cr{opacity:1;transform:translateX(92px)}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span id="logo" aria-hidden="true"></span>
+    <h1>머리꽃밭</h1>
+  </header>
+  <p class="lead">머리에 자꾸 잡초들이 자라난다면, 꽃밭이 필요할 때예요.</p>
+  <p class="lead">졸졸... 물을 줘 보세요...</p>
+  <div class="stage"><svg id="stage" viewBox="0 0 360 230" role="img" aria-label="손이 물뿌리개로 잡초 같은 생각에 물을 주면 화분에 꽃이 피고, 사실과 생각이 둘로 나뉘는 그림">
+<rect x="0" y="150" width="360" height="12" rx="6" fill="#8b7a6b"/>
+<g class="plant" transform="translate(130,150)" data-grow="0.2" data-bloom="3.2"><text class="bub" y="-84" text-anchor="middle" style="animation-delay:1.2s">다 망했어</text></g>
+<g class="plant" transform="translate(220,150)" data-grow="0.5" data-bloom="3.4"><text class="bub" y="-84" text-anchor="middle" style="animation-delay:1.5s">나만 못해</text></g>
+<g class="plant" transform="translate(310,150)" data-grow="0.8" data-bloom="3.6"><text class="bub" y="-84" text-anchor="middle" style="animation-delay:1.8s">한심해</text></g>
+<g class="can"><g transform="translate(90,40) scale(-1,1)"><image class="pix" href="img/can.png" x="-45" y="-22" width="90" height="43"/></g><g id="hand"></g></g>
+<rect class="drop" x="132.5" y="28" width="3" height="6" fill="#6a8fd8" style="animation-delay:1.30s"/><rect class="drop" x="164.5" y="28" width="3" height="6" fill="#6a8fd8" style="animation-delay:1.42s"/><rect class="drop" x="199.5" y="28" width="3" height="6" fill="#6a8fd8" style="animation-delay:1.54s"/><rect class="drop" x="239.5" y="28" width="3" height="6" fill="#6a8fd8" style="animation-delay:1.66s"/><rect class="drop" x="279.5" y="28" width="3" height="6" fill="#6a8fd8" style="animation-delay:1.78s"/>
+<g transform="translate(180,205)"><g class="chip0"><rect x="-75" y="-15" width="150" height="30" rx="15" fill="#7d7a94"/><text y="4" text-anchor="middle" fill="#fff">나 못생긴 것 같아</text></g></g><g transform="translate(180,205)"><g class="cl"><rect x="-75" y="-15" width="150" height="30" rx="15" fill="#2b4a8b"/><text y="4" text-anchor="middle" fill="#fff">사실 · 사진 속 모습</text></g></g><g transform="translate(180,205)"><g class="cr"><rect x="-75" y="-15" width="150" height="30" rx="15" fill="#e2527f"/><text y="4" text-anchor="middle" fill="#fff">생각 · 나는 별로야</text></g></g>
+</svg><button type="button" class="replay" id="replay">다시 보기</button></div><ul class="steps">
+ <li><b>잡초</b>머릿속에 자란 생각을 그대로 적어요.</li>
+ <li><b>물주기</b>사실과 생각을 나눠서 살펴봐요.</li>
+ <li><b>꽃</b>균형 잡힌 문장으로 바꿔요.</li>
+</ul>
+<p class="hint" style="margin:0 0 20px">거짓 긍정으로 덮지 않아요. 미리 만든 생각 습관 목록으로 찾아 드려요.</p>
+
+  <section class="card">
+    <label for="t">지금 머릿속에 있는 생각</label>
+    <textarea id="t" maxlength="600" placeholder="예: 사진 속 내 얼굴이 너무 별로야. 다른 애들은 다 예쁜데 나만 못생겼어."></textarea>
+    <div class="ex" role="group" aria-label="예시 생각">
+      <button type="button" data-x="오늘 거울을 보는데 내 얼굴이 너무 이상해 보여. 이대로는 사람들 앞에 나가기 싫어.">외모</button>
+      <button type="button" data-x="SNS에서 다른 사람들은 다 잘 사는데 나만 제자리인 것 같아.">비교</button>
+      <button type="button" data-x="발표에서 한 번 버벅거렸어. 다들 나를 한심하게 봤을 거야.">실수</button>
+      <button type="button" data-x="친구가 답장을 늦게 해. 내가 싫어진 게 분명해.">관계</button>
+    </div>
+    <button class="go" id="go" type="button">꽃으로 바꿔 보기</button>
+    <p class="hint">적은 내용은 이 기기 안에서만 처리되고, 어디에도 저장하거나 보내지 않아요.</p>
+  </section>
+
+  <div id="out" aria-live="polite"></div>
+
+  <footer>머리꽃밭은 상담이나 치료를 대신하지 않아요. 생각이 오래 이어지거나 일상이 힘들 정도라면 전문가와 이야기해 보세요. 지금 너무 괴롭다면 자살예방상담전화 109(24시간)에 연락할 수 있어요.<br>그림 소재: 물뿌리개 — Charles Nderitu, Poly Haven(CC0) · 제목 글꼴 — Galmuri(OFL)</footer>
+</main>
+
+<script>
+// 픽셀 그림: 글자 한 칸이 한 픽셀이에요. 그림 파일 없이 바로 그려서 가볍고 선명해요.
+const PAL={o:"#d07c62",O:"#8f4a36",p:"#b8644c",P:"#9c4f3a",d:"#5a3d2b",G:"#2e7a45",g:"#3f9b5a",l:"#6cc083",m:"#e2527f",n:"#f59ab6",y:"#f2c21b",k:"#f1c7a5",K:"#d39b7b",b:"#2b4a8b",B:"#1f3768"};
+const POT=["oooooooooooooo","oddddddddddddo","OOOOOOOOOOOOOO",".pppppppppppp.",".ppPpppppPppp.",".pppppppppppp.",".pPpppppppPpp.",".pppppppppppp.","..pppppppppp.."];
+const STEM=["..............","..............","..............","..............","..............","..............","...G..........","....G.........",".....G...G....","......GGG.....","..ll..GG..ll..",".llll.GG.llll.","..lll.GG.lll..","....l.GG.l....","......GG......","......GG......"];
+const BLOOM=["..............","...n..........","..nmm.........",".nmymm....n...","..mmm....nmm..","...m....nmymm.",".........mmm..","..........m..."];
+const HAND=["..................kkk..","bbbbbbbbbbbbbbbbkkkkkk.","bbbbbbbbbbbbbbbbkkkkkkK","bbbbbbbbbbbbbbbbkkkkkK.","BBBBBBBBBBBBBBBBKKKKK.."];
+function px(rows,u,ox,oy){let o="";rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(PAL[c])o+=`<rect x="${ox+x*u}" y="${oy+y*u}" width="${u}" height="${u}" fill="${PAL[c]}"/>`}));return o}
+// 화분 하나를 통째로(아이콘·결과 카드용)
+function plantSVG(cls){return `<svg class="${cls||""}" viewBox="0 0 56 100" shape-rendering="crispEdges" aria-hidden="true">${px(STEM,4,0,0)}${px(BLOOM,4,0,0)}${px(POT,4,0,64)}</svg>`}
+document.getElementById("logo").innerHTML=plantSVG("logo");
+document.getElementById("stage").setAttribute("shape-rendering","crispEdges");
+document.querySelectorAll("#stage .plant").forEach(g=>{
+  const bub=g.innerHTML;
+  // 줄기는 회색 잡초로 자라다가 물을 맞으면 초록이 되고, 그다음 꽃이 피어요.
+  g.innerHTML=`<g class="grow" style="animation-delay:${g.dataset.grow}s"><g class="weed">${px(STEM,3,-21,-75)}</g></g>`+bub+
+    `<g class="fl" style="animation-delay:${g.dataset.bloom}s">${px(BLOOM,3,-21,-75)}</g>`+px(POT,3,-21,-27);
+});
+document.getElementById("hand").innerHTML=px(HAND,3,-16,30);
+const $=id=>document.getElementById(id), out=$("out"), go=$("go"), ta=$("t");
+document.querySelectorAll(".ex button").forEach(b=>b.addEventListener("click",()=>{ta.value=b.dataset.x;ta.focus()}));
+
+const FEEL={crisis:/죽고\s*싶|자살|사라지고\s*싶|끝내고\s*싶|살기\s*싫|자해/,eating:/토하|먹토|굶|폭식|단식|안\s*먹/};
+const P=[
+{n:"외모 확대경",d:"몸이나 얼굴의 한두 가지 부분을 크게 확대해서, 나 전체의 가치처럼 느끼는 생각 습관이에요.",k:/못생|얼굴|거울|외모|뚱뚱|몸매|피부|화장|사진 속|이상해 보/,
+ f:["지금 거울이나 사진에서 확인한 사실은 무엇이고, 거기에 내가 덧붙인 평가는 무엇인가요?","친한 친구가 같은 얼굴로 같은 말을 한다면, 나는 그 친구를 그렇게 평가할까요?"],
+ b:"내 외모에 마음에 안 드는 부분이 있어도, 그것이 나의 가치나 사람들이 나를 대하는 방식을 전부 정하지는 않아요. 나는 얼굴 말고도 해내고 있는 일이 많은 사람이에요.",
+ s:"거울 앞에서 3분 동안 마음에 안 드는 곳 말고, 오늘 내 몸이 해 준 일 한 가지(걷기, 먹기, 안아주기 등)를 적어 보세요."},
+{n:"비교하기",d:"다른 사람의 가장 잘 보이는 모습과 내 가장 약한 모습을 나란히 놓고 재는 생각 습관이에요.",k:/다른 (애|사람)|남들|남과|SNS|인스타|비교|나만|제자리|뒤처|부러/,
+ f:["내가 보고 있는 건 그 사람의 하루 전체인가요, 골라서 올린 장면인가요?","1년 전의 나와 비교하면 달라진 점이 하나라도 있나요?"],
+ b:"남들이 보여주는 모습은 편집된 일부예요. 나는 내 속도로 가고 있고, 어제의 나보다 조금 나아진 부분을 찾을 수 있어요.",
+ s:"오늘 하루는 비교가 시작되는 앱을 10분만 닫고, 어제의 나보다 나아진 점 한 가지를 메모해 보세요."},
+{n:"파국화",d:"일어난 일을 실제보다 훨씬 나쁜 결말로 이어 붙여 생각하는 습관이에요.",k:/망했|끝이|돌이킬|다 틀|최악|큰일|엉망|무너/,
+ f:["가장 나쁜 결과, 가장 좋은 결과, 가장 있을 법한 결과는 각각 무엇인가요?","비슷한 일이 예전에 있었을 때 실제로는 어떻게 흘러갔나요?"],
+ b:"지금 일은 아쉽지만 끝이라고 단정할 근거는 아직 없어요. 가장 있을 법한 결과는 생각보다 평범하고, 나는 그다음 수습을 할 수 있어요.",
+ s:"지금 할 수 있는 가장 작은 수습 행동 하나를 정해서 5분만 해 보세요."},
+{n:"독심술",d:"상대의 속마음을 확인하지 않은 채, 부정적으로 단정하는 습관이에요.",k:/싫어하|싫어해|싫어할|싫어진|미워|무시|비웃|한심하게|이상하게|답장|읽씹|눈치|쳐다|뒷담|(날|나를|내가) (싫|한심|이상)|다들|분명|생각했을/,
+ f:["상대가 실제로 한 말이나 행동은 무엇이고, 내가 해석한 부분은 어디부터인가요?","그 사람이 바빴거나 다른 사정이 있었을 가능성은 몇 가지나 있을까요?"],
+ b:"상대의 속마음은 확인하기 전까지 알 수 없어요. 나를 싫어해서라고 단정하기보다, 다른 이유일 수 있다는 여지를 남겨 둘게요.",
+ s:"확인할 수 있는 상황이라면 \"요즘 바빠?\" 처럼 가볍게 한 줄만 물어보세요."},
+{n:"자기비난",d:"한 번의 실수나 부족함을 '나라는 사람 전체의 문제'로 바꿔 버리는 습관이에요.",k:/한심|바보|쓸모|못난|실패자|나는 왜|내 잘못|자격|모자라/,
+ f:["이 일에서 내가 실제로 한 행동과, 사람으로서의 나는 분리해서 볼 수 있나요?","같은 실수를 한 친구에게는 어떤 말을 해 줄 건가요?"],
+ b:"실수는 내가 한 행동이지 나라는 사람 전체가 아니에요. 배울 점은 챙기고, 나 자신에게는 친구에게 하듯 대할게요.",
+ s:"친구에게 해 줄 위로의 말을 한 문장 써서 그대로 나에게 읽어 주세요."},
+{n:"흑백사고",d:"'전부 아니면 전무'로 나누어, 중간 지점을 지워 버리는 습관이에요.",k:/항상|맨날|한 번도|절대|무조건|전혀|완전히|하나도/,
+ f:["'항상', '전혀' 같은 말에 해당하지 않는 경우가 한 번이라도 있었나요?","0점과 100점 사이에서 지금은 대략 몇 점쯤일까요?"],
+ b:"모든 게 항상 그렇지는 않아요. 잘 안 된 부분도 있지만 그렇지 않았던 순간도 분명히 있어요.",
+ s:"반대 사례를 하나만 찾아서 적어 보세요."}
+,
+{n:"당위적 사고",d:"'~해야만 해'라는 규칙을 스스로에게 세우고, 지키지 못하면 크게 자책하는 습관이에요.",k:/해야|하면 안|반드시|당연히/,
+ f:["이 '해야 한다'는 규칙은 누가, 언제 정한 건가요?","이 규칙을 못 지켜도 실제로 일어날 가장 현실적인 결과는 무엇일까요?"],
+ b:"그렇게 하면 좋겠지만, 꼭 그래야만 하는 건 아니에요. 지금 내가 할 수 있는 만큼 하는 것도 충분히 의미가 있어요.",
+ s:"'해야 해'를 '하면 좋겠다'로 바꿔서 한 문장만 다시 써 보세요."},
+{n:"미리 걱정하기",d:"아직 오지 않은 일을 나쁜 쪽으로 예상하며 먼저 불안해하는 습관이에요.",k:/걱정|불안|두려|떨어질|안 될|못 할|못할|실패할|어떡|어떻게 하지/,
+ f:["이 걱정이 실제로 일어날 가능성은 10번 중 몇 번쯤일까요?","만약 일어난다면, 내가 쓸 수 있는 대처 방법은 무엇인가요?"],
+ b:"아직 일어나지 않은 일이에요. 걱정되는 건 그만큼 중요해서지만, 일이 벌어지면 나는 그때 대처할 수 있어요.",
+ s:"걱정 중에서 지금 준비할 수 있는 것 하나만 골라 5분 동안 해 보세요."},
+{n:"소외 단정",d:"잠깐의 외로움이나 거리감을 '나는 혼자야'라는 결론으로 굳히는 습관이에요.",k:/외롭|혼자|따돌|소외|아무도|버림|친구가 없/,
+ f:["최근에 나에게 연락하거나 관심을 보인 사람이 한 명이라도 있었나요?","지금의 외로움은 '항상'인가요, 오늘의 기분인가요?"],
+ b:"지금은 외롭게 느껴지지만, 나를 신경 쓰는 사람이 전혀 없는 건 아니에요. 오늘의 외로움이 내 전부를 말해 주지는 않아요.",
+ s:"믿을 만한 사람 한 명에게 안부 한 줄을 보내 보세요."}
+];
+const GUESS={n:"짐작을 사실로 느끼기",d:"'~인 것 같다'는 짐작이 강하게 느껴져서, 확정된 사실처럼 믿어 버리는 습관이에요.",
+ f:["이 느낌을 뒷받침하는 눈에 보이는 증거와 반대되는 증거는 각각 무엇인가요?","'같다'를 '아직 모른다'로 바꾸면 어떤 기분이 드나요?"],
+ b:"그렇게 느껴지는 건 사실이지만, 느낌이 곧 사실은 아니에요. 확인하기 전까지는 '아직 모른다'고 해 둘게요.",
+ s:"그 느낌이 맞는지 확인할 수 있는 방법을 한 가지 적어 보세요."};
+const DEF={n:"걱정 키우기",d:"아직 확인되지 않은 부분까지 걱정으로 채워 버리는 생각 습관이에요. (딱 맞는 습관을 못 찾아서 가장 가까운 것으로 보여드려요.)",
+ f:["지금 확실히 아는 사실은 무엇이고, 짐작은 무엇인가요?","이 생각이 맞다는 증거와 아니라는 증거를 하나씩 적어 볼까요?"],
+ b:"지금 나는 확실하지 않은 일까지 걱정하고 있어요. 확인된 사실만 놓고 보면, 내가 할 수 있는 일은 아직 남아 있어요.",
+ s:"걱정을 종이에 적고, 그중 지금 내가 바꿀 수 있는 것 하나에만 동그라미를 쳐 보세요."};
+function analyze(t){
+  if(FEEL.crisis.test(t))return {flag:"crisis"};
+  if(FEEL.eating.test(t))return {flag:"eating"};
+  let best=null,max=0;
+  for(const p of P){const m=t.match(new RegExp(p.k.source,"g"));const c=m?m.length:0;if(c>max){max=c;best=p}}
+  if(!best)best=/같아|것 같|느낌|인가 봐/.test(t)?GUESS:DEF;
+  const q=t;
+  return {flag:"none",pattern:best.n,pattern_desc:best.d,
+    feeling:"\""+q+"\"라는 생각이 들었군요. 그만큼 마음이 무거운 순간이었을 것 같아요.",
+    facts:["\""+q+"\"라는 생각에서, 내가 직접 보고 들은 사실은 무엇인가요?"].concat(best.f).slice(0,3),
+    balanced:best.b,step:best.s};
+}
+// 사용자가 적은 답 하나를 대략적인 종류로 나눠요. 기기 안에서만 처리하고 어디에도 보내지 않아요.
+function judge(a){
+  const t=String(a||"").trim(), bare=t.replace(/\s/g,"");
+  if(!bare)return "empty";
+  if(FEEL.crisis.test(t))return "crisis";
+  // 'ㅇㅇㅇㅇ', 'ㅋㅋ', '...' 처럼 뜻을 짐작하기 어려운 답은 결론에 쓰지 않아요.
+  if(bare.length<2||/^[ㄱ-ㅎㅏ-ㅣ.,!?~·…]+$/.test(bare)||/^(.)\1+$/.test(bare))return "unclear";
+  if(/없|모르|몰라|글쎄|딱히/.test(t))return "none";
+  if(/아니|않|안\s?(해|할|함|그래|그럴)|다르|절대 안/.test(t))return "no";
+  if(/^(맞|그래|그렇|응|네|예)|맞아|그럴 것/.test(t))return "yes";
+  return "text";
+}
+// 질문과 답을 보고 결론 문장들을 만들어요. 답을 지어내지 않고, 적은 말만 근거로 써요.
+function conclude(r,thought,answers){
+  const q=thought, kinds=answers.map(judge);
+  if(kinds.includes("crisis"))return {flag:"crisis"};
+  if(kinds.every(k=>k==="empty"))return {flag:"empty"};
+  const lines=[], notes=[];let said=0;
+  // 1) 첫 질문은 항상 '직접 보고 들은 사실'이에요.
+  const k0=kinds[0], a0=String(answers[0]).trim();
+  if(k0==="none")lines.push("직접 보고 들은 사실은 없다고 적었어요. 그렇다면 \""+q+"\"는 사실이 아니라, 아직 내 마음이 만든 생각이에요.");
+  else if(k0==="text"||k0==="yes"||k0==="no")lines.push("내가 확인한 사실은 \""+a0+"\"예요. 이 사실만으로 \""+q+"\"라는 결론까지 가기에는 건너뛴 부분이 있어요.");
+  else lines.push("직접 확인한 사실은 아직 적지 않았어요. 사실이 확인되기 전까지 \""+q+"\"는 짐작으로 남겨 둘게요.");
+  // 2) 나머지 질문은 생각 습관마다 달라서, 질문 모양을 보고 풀이해요.
+  for(let i=1;i<answers.length;i++){
+    const k=kinds[i], qt=String(r.facts[i]||""), a=String(answers[i]).trim();
+    if(k==="empty")continue;
+    if(k==="unclear"){notes.push("\""+a+"\"는 뜻을 정확히 알기 어려워서 결론에 넣지 않았어요. 한 단어라도 문장으로 적어 주면 더 맞춘 결론을 드릴 수 있어요.");continue}
+    if(/친구/.test(qt)){
+      if(k==="no")lines.push("친구에게는 그렇게 평가하지 않겠다고 했어요. 친구에게 하지 않을 말이라면 나에게도 하지 않아도 돼요.");
+      else if(k==="yes")lines.push("친구에게도 같은 평가를 한다고 했어요. 그 기준이 사람을 대하기에 너무 엄격한 건 아닌지 한 번 더 살펴봐요.");
+      else lines.push("친구에게라면 \""+a+"\"라고 하겠다고 적었어요. 그 말을 나에게도 똑같이 해 줄 수 있어요.");
+    }else if(/있나요|있었나요|있을까요/.test(qt)&&k!=="text"){
+      if(k==="none"||k==="no")lines.push("아직 떠오르는 게 없다고 했어요. 지금 떠오르지 않는 것이 없다는 뜻은 아니니, 하루 지나 다시 찾아봐도 좋아요.");
+      else lines.push("그런 적이 있다고 답했어요. 예외가 있다는 건, 이 생각이 언제나 맞는 건 아니라는 뜻이에요.");
+    }else if(k==="none"){
+      lines.push("모르겠다고 적었어요. 모른다는 건 단정할 근거도 아직 없다는 뜻이에요.");
+    }else{
+      lines.push("\""+a+"\"라고 적었어요."+(said++?"":" 이렇게 글로 꺼내 보면 생각과 나 사이에 한 걸음 거리가 생겨요."));
+    }
+  }
+  return {flag:"none",lines,notes,final:"그래서 이렇게 정리할 수 있어요. "+r.balanced};
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sec(title,child){const s=el("div","sec");s.appendChild(el("h2",null,title));s.appendChild(child);return s}
+function flower(){
+  const d=el("div","bloom");
+  d.innerHTML=plantSVG("petals");
+  return d;
+}
+function parse(t){
+  const s=t.replace(/```json|```/g,"").trim(), a=s.indexOf("{"), b=s.lastIndexOf("}");
+  return JSON.parse(s.slice(a,b+1));
+}
+function show(r){
+  out.replaceChildren();
+  const card=el("section","card");
+  card.appendChild(flower());
+  const f=r.flag;
+  if(f==="crisis"||f==="eating"){
+    const c=el("div","care");
+    c.appendChild(el("p",null,String(r.feeling||"")));
+    c.appendChild(el("p",null,f==="crisis"
+      ?"지금 많이 힘드시군요. 혼자 버티지 말고 자살예방상담전화 109(24시간)나 가까운 사람에게 바로 이야기해 주세요. 위험하다고 느끼면 119에 연락하세요."
+      :"먹는 것과 몸에 대한 생각이 많이 괴로워 보여요. 이런 생각은 혼자 정리하기보다 의사나 상담사와 함께 다루는 게 좋아요. 가까운 정신건강의학과나 정신건강복지센터에 문의해 보세요."));
+    card.appendChild(c);out.appendChild(card);return;
+  }
+  const p=el("p");p.appendChild(el("span","tag",String(r.pattern||"")));p.appendChild(document.createTextNode(String(r.pattern_desc||"")));
+  card.appendChild(sec("이 생각의 이름",p));
+  card.appendChild(sec("마음 알아주기",el("p",null,String(r.feeling||""))));
+  const qs=el("div","qs");
+  (Array.isArray(r.facts)?r.facts:[]).slice(0,3).forEach((q,i)=>{
+    const w=el("div","q"),id="q"+i;
+    const lb=el("label",null,String(q));lb.htmlFor=id;lb.className="ql";
+    const ta2=el("textarea");ta2.id=id;ta2.rows=2;ta2.maxLength=400;ta2.placeholder="여기에 직접 적어 보세요";
+    w.appendChild(lb);w.appendChild(ta2);qs.appendChild(w);
+  });
+  qs.appendChild(el("p","hint","적은 답은 이 화면에만 있고 저장되지 않아요."));
+  const cb=el("button","go sub","내 답으로 결론 내기");cb.type="button";
+  const cbox=el("div");cbox.setAttribute("aria-live","polite");
+  cb.addEventListener("click",()=>showConclusion(r,cbox,[...qs.querySelectorAll("textarea")].map(x=>x.value)));
+  qs.appendChild(cb);qs.appendChild(cbox);
+  card.appendChild(sec("사실인지 확인해 볼까요",qs));
+  const fin=sec("꽃으로 바꾼 생각",el("p",null,String(r.balanced||"")));fin.classList.add("final","card");fin.style.marginTop="16px";
+  card.appendChild(fin);
+  card.appendChild(sec("오늘의 작은 한 걸음",el("p",null,String(r.step||""))));
+  out.appendChild(card);
+  card.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+}
+function showConclusion(r,box,answers){
+  const c=conclude(r,r.thought||"",answers);
+  box.replaceChildren();
+  if(c.flag==="empty"){box.appendChild(el("p","err","위 질문 중 하나라도 답을 적어 주세요."));return}
+  if(c.flag==="crisis"){
+    const d=el("div","care");
+    d.appendChild(el("p",null,"지금 많이 힘드시군요. 혼자 버티지 말고 자살예방상담전화 109(24시간)나 가까운 사람에게 바로 이야기해 주세요. 위험하다고 느끼면 119에 연락하세요."));
+    box.appendChild(d);return;
+  }
+  const d=el("div","concl");
+  d.appendChild(el("h2",null,"내 답으로 내린 결론"));
+  const ul=el("ul");c.lines.forEach(t=>ul.appendChild(el("li",null,t)));d.appendChild(ul);
+  d.appendChild(el("p","last",c.final));
+  c.notes.forEach(t=>d.appendChild(el("p","hint",t)));
+  box.appendChild(d);
+}
+go.addEventListener("click",()=>{
+  const v=ta.value.trim();
+  if(!v){out.replaceChildren(el("p","err","생각을 한 줄이라도 적어 주세요."));return}
+  const r=analyze(v);r.thought=v;show(r);
+});
+document.getElementById("replay").addEventListener("click",()=>{const o=document.getElementById("stage");o.replaceWith(o.cloneNode(true))});
+</script>
+</body>
+</html>
